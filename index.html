@@ -42,19 +42,22 @@
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
     .app-header {
-      background: linear-gradient(135deg, #FF3B82 0%, #EC2F7B 60%, #D62B6E 100%);
-      padding: 56px 20px 28px;
+      background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.20) 70%, transparent 100%), url('fab-bg.jpg') center/cover no-repeat;
+      padding: 60px 20px 32px;
       border-radius: 0 0 28px 28px;
       position: relative;
       color: #fff;
       box-shadow: 0 6px 24px rgba(236, 47, 123, 0.18);
+      background-color: #EC2F7B;
+      overflow: hidden;
+      min-height: 180px;
     }
     .app-header::after {
       content: '';
       position: absolute;
       bottom: -20px; left: 0; right: 0;
       height: 30px;
-      background: linear-gradient(180deg, rgba(236,47,123,0.10), transparent);
+      background: linear-gradient(180deg, rgba(255,140,60,0.10), transparent);
       border-radius: 0 0 28px 28px;
       pointer-events: none;
     }
@@ -63,13 +66,13 @@
       font-size: 22px;
       font-weight: 700;
       letter-spacing: 0.5px;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      text-shadow: 0 2px 12px rgba(0,0,0,0.45), 0 1px 3px rgba(0,0,0,0.35);
     }
     .header-title .greeting {
-      margin-top: 6px;
-      font-size: 13px;
-      opacity: 0.92;
-      font-weight: 400;
+      margin-top: 0;
+      font-size: 16px;
+      opacity: 0.95;
+      font-weight: 600;
     }
     .icon-btn {
       width: 40px; height: 40px;
@@ -546,7 +549,6 @@
       <header class="app-header">
         <div class="header-row">
           <div class="header-title">
-            <h1>眼镜客户工作台</h1>
             <p class="greeting" id="greetingText">加载中...</p>
           </div>
           <button class="icon-btn" aria-label="刷新" onclick="refreshOrders()">

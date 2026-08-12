@@ -1,5 +1,5 @@
 /* Service Worker - Cache-First for static assets, runtime cache for navigation */
-const CACHE_NAME = 'glasses-mgr-v1';
+const CACHE_NAME = 'glasses-mgr-v2';
 const PRECACHE = [
   './',
   './index.html',
