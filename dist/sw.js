@@ -1,11 +1,12 @@
-/* Service Worker - Cache-First for static assets, runtime cache for navigation */
-const CACHE_NAME = 'glasses-mgr-v2';
+/* Service Worker - 导航请求走网络优先，静态资源走缓存优先 */
+const CACHE_NAME = 'glasses-mgr-v17';
 const PRECACHE = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './fab-bg.jpg'
 ];
 
 self.addEventListener('install', (event) => {
@@ -26,6 +27,20 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
+
+  // 导航/HTML 请求：网络优先，失败回退缓存（保证每次打开都是最新版）
+  if (req.mode === 'navigate' || req.destination === 'document') {
+    event.respondWith(
+      fetch(req).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        return res;
+      }).catch(() => caches.match(req).then((c) => c || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  // 其他静态资源：缓存优先，网络兜底
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;

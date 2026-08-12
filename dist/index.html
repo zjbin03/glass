@@ -84,6 +84,23 @@
     }
     .icon-btn:active { transform: scale(0.92); background: rgba(255,255,255,0.32); }
     .icon-btn svg { width: 20px; height: 20px; }
+    .wallpaper-btn-wrap {
+      position: relative;
+      width: 40px; height: 40px;
+      display: inline-block;
+      margin-top: 10px;
+    }
+    .wallpaper-btn-wrap .icon-btn { width: 100%; height: 100%; }
+    .wallpaper-input-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      font-size: 100px;
+      z-index: 5;
+    }
     .back-btn {
       width: 36px; height: 36px;
       border-radius: 12px;
@@ -137,18 +154,45 @@
       font-weight: 600;
     }
     .order-list { display: flex; flex-direction: column; gap: 12px; }
+    .swipe-item {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(255, 59, 130, 0.08);
+    }
+    .swipe-actions {
+      position: absolute;
+      top: 0; right: 0; bottom: 0;
+      display: flex;
+      width: 132px;
+    }
+    .swipe-btn {
+      flex: 1;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .swipe-pin { background: linear-gradient(135deg, #FFB05E, #FF9A3C); }
+    .swipe-del { background: linear-gradient(135deg, #FF5E7E, #F43B5C); }
     .order-card {
       background: #fff;
       border-radius: 20px;
       padding: 14px;
       display: flex;
       gap: 12px;
-      box-shadow: 0 6px 20px rgba(255, 59, 130, 0.08);
       border: 1px solid #FFE6EE;
-      transition: transform .15s, box-shadow .2s;
       position: relative;
+      z-index: 2;
+      touch-action: pan-y;
+      transition: transform .22s cubic-bezier(.2,.7,.3,1);
     }
-    .order-card:active { transform: scale(0.98); box-shadow: 0 4px 12px rgba(255, 59, 130, 0.10); }
+    .order-card:active { box-shadow: inset 0 0 0 200px rgba(255,59,130,0.03); }
+    .swipe-item.pinned .order-card {
+      background: linear-gradient(135deg, #FFF0F4, #FFE2EC);
+      border-color: #FFB6C8;
+      box-shadow: inset 4px 0 0 #FF3B82;
+    }
     .order-avatar {
       width: 56px; height: 56px;
       border-radius: 16px;
@@ -188,9 +232,35 @@
       border-radius: 8px;
       letter-spacing: 0.2px;
     }
-    .chip-new { background: #FFE0EA; color: #EC2F7B; }
-    .chip-pending { background: #FFEFD8; color: #C77B00; }
+    .chip-pickup { background: #FFE0EA; color: #EC2F7B; }
+    .chip-ship { background: #FFEFD8; color: #C77B00; }
     .chip-done { background: #E5F7ED; color: #2B9B5E; }
+
+    .status-options {
+      display: flex;
+      gap: 10px;
+    }
+    .status-option {
+      flex: 1;
+      padding: 12px 8px;
+      text-align: center;
+      border-radius: 12px;
+      background: #FFF7FA;
+      border: 1.5px solid #FFE6EE;
+      font-size: 14px;
+      font-weight: 600;
+      color: #8B8492;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .status-option:active { transform: scale(0.96); }
+    .status-option.active {
+      background: linear-gradient(135deg, #FF3B82, #EC2F7B);
+      color: #fff;
+      border-color: transparent;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(236, 47, 123, 0.25);
+    }
 
     .fab {
       position: fixed;
@@ -320,12 +390,24 @@
       text-align: center;
       background: #FFF7FA;
       cursor: pointer;
+      display: block;
+      position: relative;
       transition: background .15s, border-color .15s;
     }
     .upload-zone:active { background: #FFEAF0; border-color: #FF3B82; }
     .upload-zone svg { width: 36px; height: 36px; color: #EC2F7B; margin-bottom: 6px; }
     .upload-zone p { font-size: 13px; color: #8B8492; line-height: 1.6; }
     .upload-zone strong { color: #EC2F7B; }
+    .upload-input-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      font-size: 100px;
+      z-index: 5;
+    }
     .upload-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -482,7 +564,7 @@
       font-size: 11px;
       font-weight: 600;
       color: #B8A9B5;
-      padding: 0 4px 4px;
+      padding: 0 0 4px;
     }
     .cal-grid {
       display: grid;
@@ -495,12 +577,19 @@
       font-size: 12px;
       border-radius: 6px;
       color: #2D2A32;
-      font-feature-settings: "tnum";
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
       transition: background .12s, transform .12s;
       cursor: pointer;
     }
+    .cal-day .cal-num {
+      display: inline-block;
+      min-width: 2ch;
+      text-align: center;
+    }
     .cal-day:active { transform: scale(0.92); }
     .cal-day.empty { pointer-events: none; }
+    .cal-day.other-month { color: #D8C8D2; pointer-events: none; }
     .cal-day.today { font-weight: 700; color: #EC2F7B; }
     .cal-day.selected {
       background: linear-gradient(135deg, #FF3B82, #EC2F7B);
@@ -537,6 +626,107 @@
       color: #EC2F7B;
     }
 
+    /* ===== 图片全屏查看器 ===== */
+    .imgviewer-mask {
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s;
+      z-index: 200;
+    }
+    .imgviewer-mask.show { opacity: 1; pointer-events: auto; }
+    .imgviewer {
+      position: fixed; inset: 0;
+      z-index: 210;
+      display: flex; flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s;
+    }
+    .imgviewer.show { opacity: 1; pointer-events: auto; }
+    .imgviewer-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: max(16px, env(safe-area-inset-top, 0)) 20px 12px;
+      color: #fff;
+    }
+    .imgviewer-count { font-size: 14px; font-weight: 600; opacity: 0.9; }
+    .imgviewer-close {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .imgviewer-close svg { width: 20px; height: 20px; }
+    .imgviewer-stage {
+      flex: 1;
+      display: flex; align-items: center; justify-content: center;
+      gap: 8px;
+      padding: 0 12px 24px;
+      position: relative;
+    }
+    .imgviewer-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+    }
+    .imgviewer-nav {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .imgviewer-nav svg { width: 22px; height: 22px; }
+
+    /* ===== 删除确认弹窗 ===== */
+    .confirm-mask {
+      position: fixed; inset: 0;
+      background: rgba(45, 42, 50, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .22s;
+      z-index: 300;
+    }
+    .confirm-mask.show { opacity: 1; pointer-events: auto; }
+    .confirm-dialog {
+      position: fixed;
+      left: 50%; top: 50%;
+      transform: translate(-50%, -50%) scale(0.92);
+      width: min(320px, calc(100vw - 60px));
+      background: #fff;
+      border-radius: 20px;
+      padding: 26px 22px 20px;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .22s, transform .22s cubic-bezier(.2,.8,.3,1);
+      z-index: 310;
+    }
+    .confirm-dialog.show { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
+    .confirm-icon {
+      width: 52px; height: 52px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FFE0EA, #FFD3DF);
+      color: #F43B5C;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .confirm-icon svg { width: 24px; height: 24px; }
+    .confirm-title { font-size: 17px; font-weight: 700; color: #2D2A32; margin-bottom: 8px; }
+    .confirm-text { font-size: 14px; color: #8B8492; margin-bottom: 20px; }
+    .confirm-actions { display: flex; gap: 10px; }
+    .confirm-actions .btn { flex: 1; height: 46px; }
+    .btn-danger {
+      background: linear-gradient(135deg, #FF5E7E, #F43B5C);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(244, 59, 92, 0.28);
+    }
+
     @media (max-width: 480px) {
       .app { box-shadow: none; }
     }
@@ -550,6 +740,16 @@
         <div class="header-row">
           <div class="header-title">
             <p class="greeting" id="greetingText">加载中...</p>
+            <div class="wallpaper-btn-wrap">
+              <button class="icon-btn" aria-label="换壁纸">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="3" ry="3"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <polyline points="21 15 16 10 5 21"/>
+                </svg>
+              </button>
+              <input type="file" id="wallpaperInput" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.heic,.heif" class="wallpaper-input-overlay" onchange="handleWallpaper(this.files)" />
+            </div>
           </div>
           <button class="icon-btn" aria-label="刷新" onclick="refreshOrders()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -636,7 +836,7 @@
                   <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.59 2.81.72A2 2 0 0 1 22 16.92z"/>
                 </svg>
               </div>
-              <input type="tel" id="fPhone" placeholder="请输入手机号码" maxlength="11" inputmode="numeric" />
+              <input type="text" id="fPhone" placeholder="请输入手机号码" maxlength="11" />
             </div>
             <div class="field-error" data-error="phone">请填写正确的 11 位手机号码</div>
 
@@ -666,7 +866,7 @@
                     <path d="M22 14 L24 12"/>
                   </svg>
                 </div>
-                <input type="text" inputmode="numeric" pattern="[0-9]*" id="fLeft" placeholder="左眼" />
+                <input type="text" id="fLeft" placeholder="左眼" />
                 <span class="field-suffix">度</span>
               </div>
               <div class="field" data-field="rightEye">
@@ -679,7 +879,7 @@
                     <path d="M22 14 L24 12"/>
                   </svg>
                 </div>
-                <input type="text" inputmode="numeric" pattern="[0-9]*" id="fRight" placeholder="右眼" />
+                <input type="text" id="fRight" placeholder="右眼" />
                 <span class="field-suffix">度</span>
               </div>
             </div>
@@ -698,7 +898,7 @@
                     <path d="M22 14 L24 12"/>
                   </svg>
                 </div>
-                <input type="text" inputmode="numeric" pattern="[0-9]*" id="fLeftAst" placeholder="左眼散光" />
+                <input type="text" id="fLeftAst" placeholder="左眼散光" />
                 <span class="field-suffix">度</span>
               </div>
               <div class="field">
@@ -711,9 +911,18 @@
                     <path d="M22 14 L24 12"/>
                   </svg>
                 </div>
-                <input type="text" inputmode="numeric" pattern="[0-9]*" id="fRightAst" placeholder="右眼散光" />
+                <input type="text" id="fRightAst" placeholder="右眼散光" />
                 <span class="field-suffix">度</span>
               </div>
+            </div>
+          </div>
+
+          <div class="form-card">
+            <div class="form-card-title">订单状态</div>
+            <div class="status-options" id="statusOptions">
+              <div class="status-option active" data-status="pickup" onclick="selectStatus('pickup')">自取</div>
+              <div class="status-option" data-status="ship" onclick="selectStatus('ship')">代寄</div>
+              <div class="status-option" data-status="done" onclick="selectStatus('done')">已完成</div>
             </div>
           </div>
 
@@ -728,7 +937,7 @@
                 </svg>
               </div>
               <span class="field-prefix">¥</span>
-              <input type="number" id="fPrice" placeholder="请输入成交价格" min="0" step="0.01" />
+              <input type="text" id="fPrice" placeholder="请输入成交价格（必填项）" />
             </div>
             <div class="field-error" data-error="price">请填写正确的成交价格（大于 0）</div>
 
@@ -752,8 +961,8 @@
           </div>
 
           <div class="upload-card">
-            <div class="form-card-title" style="margin-bottom: 12px;">照片上传（可选）</div>
-            <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+            <div class="form-card-title" style="margin-bottom: 12px;">照片上传</div>
+            <div class="upload-zone">
               <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M50 18h-3l-5-7H22l-5 7h-3a6 6 0 0 0-6 6v22a6 6 0 0 0 6 6h36a6 6 0 0 0 6-6V24a6 6 0 0 0-6-6z"/>
                 <circle cx="32" cy="32" r="9"/>
@@ -761,9 +970,21 @@
               </svg>
               <p><strong>点击上传</strong> 眼镜实物 / 验光单照片</p>
               <p style="font-size:11px; margin-top:2px;">支持多张，最多 6 张</p>
+              <input type="file" id="fileInput" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.heic,.heif" multiple class="upload-input-overlay" onchange="handleFiles(this.files)" />
             </div>
-            <input type="file" id="fileInput" accept="image/*" multiple style="display:none;" onchange="handleFiles(this.files)" />
             <div class="upload-grid" id="uploadGrid"></div>
+          </div>
+
+          <div class="form-card">
+            <div class="form-card-title">备注</div>
+            <div class="field">
+              <div class="field-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>
+                </svg>
+              </div>
+              <textarea id="fNote" placeholder="可填写备注信息" rows="3"></textarea>
+            </div>
           </div>
 
           <div style="height: 24px;"></div>
@@ -790,6 +1011,26 @@
   </div>
 
   <div class="toast-host" id="toastHost"></div>
+
+  <!-- 图片全屏查看器 -->
+  <div class="imgviewer-mask" id="imageMask" onclick="closeImagePreview()"></div>
+  <div class="imgviewer" id="imageViewer">
+    <div class="imgviewer-top">
+      <span class="imgviewer-count" id="previewCount">1 / 1</span>
+      <button class="imgviewer-close" onclick="closeImagePreview()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="imgviewer-stage">
+      <button class="imgviewer-nav" id="previewPrev" onclick="previewPrev(event)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <img id="previewImg" alt="预览图" />
+      <button class="imgviewer-nav" id="previewNext" onclick="previewNext(event)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </div>
 
   <div class="sheet-mask" id="dateMask" onclick="closeDatePicker()"></div>
   <div class="sheet" id="dateSheet">
@@ -823,6 +1064,26 @@
     <div class="filter-list" id="filterList"></div>
   </div>
 
+  <!-- 删除确认弹窗 -->
+  <div class="confirm-mask" id="confirmMask" onclick="closeConfirm()"></div>
+  <div class="confirm-dialog" id="confirmDialog">
+    <div class="confirm-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 6h18"/>
+        <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+        <line x1="10" y1="11" x2="10" y2="17"/>
+        <line x1="14" y1="11" x2="14" y2="17"/>
+      </svg>
+    </div>
+    <div class="confirm-title">删除订单</div>
+    <div class="confirm-text">确定要删除该订单吗？</div>
+    <div class="confirm-actions">
+      <button class="btn btn-secondary" onclick="closeConfirm()">取消</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">确认删除</button>
+    </div>
+  </div>
+
   <script>
     const $ = (sel) => document.querySelector(sel);
     const $$ = (sel) => document.querySelectorAll(sel);
@@ -837,13 +1098,57 @@
     }
 
     const STORAGE_KEY = 'glasses_orders';
+    const WALLPAPER_KEY = 'glasses_wallpaper';
+
+    function applyWallpaper() {
+      const custom = localStorage.getItem(WALLPAPER_KEY);
+      if (!custom) return;
+      document.querySelectorAll('.app-header').forEach(header => {
+        header.style.backgroundImage = `linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.20) 70%, transparent 100%), url(${custom})`;
+      });
+    }
+
+    function handleWallpaper(files) {
+      if (!files || !files.length) return;
+      const f = files[0];
+      if (!f.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const MAX = 900;
+          let w = img.width, h = img.height;
+          if (w > h) { if (w > MAX) { h = h * MAX / w; w = MAX; } }
+          else { if (h > MAX) { w = w * MAX / h; h = MAX; } }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const b64 = canvas.toDataURL('image/jpeg', 0.72);
+          try {
+            localStorage.setItem(WALLPAPER_KEY, b64);
+          } catch(e) {
+            showToast('壁纸图片过大，请换一张', 'error');
+            return;
+          }
+          applyWallpaper();
+          showToast('壁纸已更新 ✓', 'success');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(f);
+    }
 
     function loadOrders() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           orders = JSON.parse(raw);
-          // 恢复图片预览 URL（base64 不需要额外处理，直接可用）
+          // 旧数据状态迁移：new → pickup, pending → ship
+          orders = orders.map(o => {
+            if (o.status === 'new') o.status = 'pickup';
+            else if (o.status === 'pending') o.status = 'ship';
+            return o;
+          });
         }
       } catch(e) { orders = []; }
     }
@@ -860,7 +1165,15 @@
 
     let currentFilter = 'all';
     let uploadedImages = [];
+    let formStatus = 'pickup';
     let pickYear, pickMonth, pickDay;
+
+    function selectStatus(s) {
+      formStatus = s;
+      document.querySelectorAll('.status-option').forEach(el => {
+        el.classList.toggle('active', el.dataset.status === s);
+      });
+    }
 
     function setGreeting() {
       const now = new Date();
@@ -895,8 +1208,8 @@
     }
 
     function statusChip(status) {
-      if (status === 'new') return '<span class="chip chip-new">已下单</span>';
-      if (status === 'pending') return '<span class="chip chip-pending">待取镜</span>';
+      if (status === 'pickup' || status === 'new') return '<span class="chip chip-pickup">自取</span>';
+      if (status === 'ship' || status === 'pending') return '<span class="chip chip-ship">代寄</span>';
       if (status === 'done') return '<span class="chip chip-done">已完成</span>';
       return '';
     }
@@ -927,10 +1240,12 @@
       let filtered = orders.filter(o => {
         if (currentFilter !== 'all' && o.status !== currentFilter) return false;
         if (keyword) {
-          return o.name.toLowerCase().includes(keyword) || o.phone.includes(keyword);
+          return (o.name || '').toLowerCase().includes(keyword) || (o.phone || '').includes(keyword);
         }
         return true;
       });
+      // 置顶订单排在最前
+      filtered.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
       $('#orderCount').textContent = filtered.length;
       if (filtered.length === 0) {
         list.innerHTML = `
@@ -947,9 +1262,37 @@
           </div>`;
         return;
       }
-      list.innerHTML = filtered.map(o => `
-        <div class="order-card" onclick="editOrder(${o.id})">
-          <div class="order-avatar" style="background: ${o.thumbColor};${o.images && o.images.length ? '' : ''}">
+      list.innerHTML = filtered.map(o => {
+        const phoneRow = o.phone ? `<div class="row">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.59 2.81.72A2 2 0 0 1 22 16.92z"/>
+                </svg>
+                <span>${o.phone.slice(0,3)}****${o.phone.slice(-4)}</span>
+              </div>` : '';
+        const degreeRow = o.degree ? `<div class="row" style="margin-top:2px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="6" cy="14" r="4"/>
+                  <circle cx="18" cy="14" r="4"/>
+                  <path d="M10 14h4"/>
+                </svg>
+                <span>${o.degree}</span>
+              </div>` : '';
+        const noteRow = o.note ? `<div class="row" style="margin-top:2px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                </svg>
+                <span>${o.note}</span>
+              </div>` : '';
+        const timeText = o.time ? relativeTime(o.time) : '';
+        return `
+        <div class="swipe-item${o.pinned ? ' pinned' : ''}" data-id="${o.id}">
+          <div class="swipe-actions">
+            <button class="swipe-btn swipe-pin" onclick="pinOrder(${o.id})">${o.pinned ? '取消置顶' : '置顶'}</button>
+            <button class="swipe-btn swipe-del" onclick="deleteOrder(${o.id})">删除</button>
+          </div>
+          <div class="order-card" onclick="editOrder(${o.id})">
+          <div class="order-avatar" style="background: ${o.thumbColor};${o.images && o.images.length ? '' : ''}" ${o.images && o.images.length ? `onclick="event.stopPropagation(); openImagePreviewByList(${JSON.stringify(o.images)}, 0)"` : ''}>
             ${o.images && o.images.length
               ? `<img src="${o.images[0]}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:16px;" />`
               : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -962,32 +1305,23 @@
           </div>
           <div class="order-body">
             <div class="order-name">
-              <span class="name-text">${o.name}</span>
+              <span class="name-text">${o.name || '未填写姓名'}</span>
               ${statusChip(o.status)}
             </div>
             <div class="order-meta">
-              <div class="row">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.59 2.81.72A2 2 0 0 1 22 16.92z"/>
-                </svg>
-                <span>${o.phone.slice(0,3)}****${o.phone.slice(-4)}</span>
-              </div>
-              <div class="row" style="margin-top:2px;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="6" cy="14" r="4"/>
-                  <circle cx="18" cy="14" r="4"/>
-                  <path d="M10 14h4"/>
-                </svg>
-                <span>${o.degree}</span>
-              </div>
+              ${phoneRow}
+              ${degreeRow}
+              ${noteRow}
             </div>
           </div>
           <div class="order-right">
             <div class="order-price"><span class="currency">¥</span>${formatPrice(o.price)}</div>
-            <div class="order-time">${relativeTime(o.time)}</div>
+            <div class="order-time">${timeText}</div>
+          </div>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function refreshOrders() {
@@ -995,12 +1329,122 @@
       renderOrders();
     }
 
+    function pinOrder(id) {
+      const idx = orders.findIndex(o => o.id === id);
+      if (idx === -1) return;
+      if (orders[idx].pinned) {
+        orders[idx].pinned = false;
+        showToast('已取消置顶');
+      } else {
+        orders[idx].pinned = true;
+        showToast('已置顶 📌', 'success');
+      }
+      saveOrders();
+      renderOrders();
+    }
+
+    let pendingDeleteId = null;
+
+    function deleteOrder(id) {
+      pendingDeleteId = id;
+      $('#confirmMask').classList.add('show');
+      $('#confirmDialog').classList.add('show');
+    }
+
+    function closeConfirm() {
+      pendingDeleteId = null;
+      $('#confirmMask').classList.remove('show');
+      $('#confirmDialog').classList.remove('show');
+    }
+
+    function confirmDelete() {
+      if (pendingDeleteId === null) return;
+      const idx = orders.findIndex(o => o.id === pendingDeleteId);
+      if (idx !== -1) {
+        orders.splice(idx, 1);
+        saveOrders();
+      }
+      pendingDeleteId = null;
+      $('#confirmMask').classList.remove('show');
+      $('#confirmDialog').classList.remove('show');
+      renderOrders();
+      showToast('订单已删除 🗑️', 'success');
+    }
+
+    /* ===== 订单卡片滑动（左滑露出 置顶/删除） ===== */
+    let swipeState = null;
+    let swipeMoved = false;
+
+    function closeOtherSwipes(exceptCard) {
+      document.querySelectorAll('#orderList .order-card').forEach(card => {
+        if (card !== exceptCard && (card.dataset.offset || '0') !== '0') {
+          card.dataset.offset = '0';
+          card.style.transform = 'translateX(0px)';
+        }
+      });
+    }
+
+    function onSwipeStart(e) {
+      const item = e.target.closest('.swipe-item');
+      if (!item) return;
+      const card = item.querySelector('.order-card');
+      const touch = e.touches[0];
+      swipeState = {
+        item,
+        card,
+        startX: touch.clientX,
+        startY: touch.clientY,
+        baseOffset: parseFloat(card.dataset.offset || '0'),
+        currentOffset: parseFloat(card.dataset.offset || '0'),
+        horizontal: false,
+      };
+      closeOtherSwipes(card);
+    }
+
+    function onSwipeMove(e) {
+      if (!swipeState) return;
+      const dx = e.touches[0].clientX - swipeState.startX;
+      const dy = e.touches[0].clientY - swipeState.startY;
+      if (!swipeState.horizontal) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        if (Math.abs(dx) > Math.abs(dy)) {
+          swipeState.horizontal = true;
+        } else {
+          return; // 纵向滚动，不拦截
+        }
+      }
+      e.preventDefault();
+      let offset = swipeState.baseOffset + dx;
+      offset = Math.min(0, Math.max(-132, offset));
+      swipeState.currentOffset = offset;
+      swipeState.card.style.transform = `translateX(${offset}px)`;
+    }
+
+    function onSwipeEnd() {
+      if (!swipeState) return;
+      if (swipeState.horizontal) {
+        let finalOffset = swipeState.currentOffset < -66 ? -132 : 0;
+        swipeState.card.dataset.offset = finalOffset;
+        swipeState.card.style.transform = `translateX(${finalOffset}px)`;
+        swipeMoved = true;
+        setTimeout(() => { swipeMoved = false; }, 400);
+      }
+      swipeState = null;
+    }
+
+    function initSwipe() {
+      const list = $('#orderList');
+      list.addEventListener('touchstart', onSwipeStart, { passive: true });
+      list.addEventListener('touchmove', onSwipeMove, { passive: false });
+      list.addEventListener('touchend', onSwipeEnd);
+    }
+
     $('#searchInput').addEventListener('input', renderOrders);
 
     const FILTER_OPTIONS = [
       { key: 'all', label: '全部订单' },
-      { key: 'new', label: '已下单' },
-      { key: 'pending', label: '待取镜' },
+      { key: 'pickup', label: '自取' },
+      { key: 'ship', label: '代寄' },
       { key: 'done', label: '已完成' },
     ];
     function openFilter() {
@@ -1039,24 +1483,13 @@
     function validateForm() {
       clearErrors();
       let ok = true;
-      const name = $('#fName').value.trim();
-      const phone = $('#fPhone').value.trim();
-      const address = $('#fAddress').value.trim();
-      const left = $('#fLeft').value;
-      const right = $('#fRight').value;
       const price = $('#fPrice').value;
-      const time = $('#fTime').value;
-      if (!name) { showError('name'); ok = false; }
-      if (!/^1[3-9]\d{9}$/.test(phone)) { showError('phone'); ok = false; }
-      if (!address) { showError('address'); ok = false; }
-      if (!left) { showError('leftEye'); ok = false; }
-      if (!right) { showError('rightEye'); ok = false; }
-      if (!price || parseFloat(price) <= 0) { showError('price'); ok = false; }
-      if (!time) { showError('time'); ok = false; }
+      if (!price || isNaN(parseFloat(price)) || parseFloat(price) <= 0) { showError('price'); ok = false; }
       return ok;
     }
 
     function editOrder(id) {
+      if (swipeMoved) return;
       editingOrderId = id;
       showView('form', id);
     }
@@ -1066,11 +1499,19 @@
       if (!o) return;
       $('#formTitle').textContent = '编辑客户订单';
       $('#formSubtitle').textContent = '修改订单信息 ✏️';
-      $('#fName').value = o.name;
-      $('#fPhone').value = o.phone;
+      $('#fName').value = o.name || '';
+      $('#fPhone').value = o.phone || '';
       $('#fAddress').value = o.address || '';
+      $('#fNote').value = o.note || '';
+      // 回填订单状态
+      formStatus = (o.status === 'new' ? 'pickup' : o.status === 'pending' ? 'ship' : o.status) || 'pickup';
+      selectStatus(formStatus);
       // 解析度数：匹配所有数字（含负号、小数），顺次为 左眼度数/右眼度数/左散光/右散光
-      const parts = o.degree.match(/-?\d+\.?\d*/g);
+      const parts = (o.degree || '').match(/-?\d+\.?\d*/g);
+      $('#fLeft').value = '';
+      $('#fRight').value = '';
+      $('#fLeftAst').value = '';
+      $('#fRightAst').value = '';
       if (parts && parts.length >= 2) {
         $('#fLeft').value = parts[0];
         $('#fRight').value = parts[1];
@@ -1080,17 +1521,26 @@
         $('#fRightAst').value = parts[3];
       }
       $('#fPrice').value = o.price;
-      const d = new Date(o.time);
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const dd = String(d.getDate()).padStart(2, '0');
-      $('#fTime').value = `${d.getFullYear()}-${mm}-${dd}`;
+      // 下单时间可能为空（选填）
+      if (o.time) {
+        const d = new Date(o.time);
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        $('#fTime').value = `${d.getFullYear()}-${mm}-${dd}`;
+        pickYear = d.getFullYear();
+        pickMonth = d.getMonth() + 1;
+        pickDay = d.getDate();
+      } else {
+        $('#fTime').value = '';
+        const now = new Date();
+        pickYear = now.getFullYear();
+        pickMonth = now.getMonth() + 1;
+        pickDay = now.getDate();
+      }
       // 恢复已保存的图片
       uploadedImages = (o.images || []).map(b64 => ({ url: b64, base64: b64 }));
       renderUploadGrid();
       clearErrors();
-      pickYear = d.getFullYear();
-      pickMonth = d.getMonth() + 1;
-      pickDay = d.getDate();
     }
 
     function submitForm() {
@@ -1100,11 +1550,20 @@
         if (firstErr) firstErr.focus({ preventScroll: false });
         return;
       }
-      const leftDeg = $('#fLeft').value;
-      const rightDeg = $('#fRight').value;
-      const leftAst = $('#fLeftAst').value || '';
-      const rightAst = $('#fRightAst').value || '';
-      const degStr = `左 ${leftDeg}${leftAst ? '/' + leftAst : ''} / 右 ${rightDeg}${rightAst ? '/' + rightAst : ''}`;
+      const leftDeg = $('#fLeft').value.trim();
+      const rightDeg = $('#fRight').value.trim();
+      const leftAst = $('#fLeftAst').value.trim() || '';
+      const rightAst = $('#fRightAst').value.trim() || '';
+      let degStr = '';
+      if (leftDeg || rightDeg) {
+        const parts = [];
+        if (leftDeg) parts.push(`左 ${leftDeg}${leftAst ? '/' + leftAst : ''}`);
+        if (rightDeg) parts.push(`右 ${rightDeg}${rightAst ? '/' + rightAst : ''}`);
+        degStr = parts.join(' / ');
+      }
+      const timeVal = $('#fTime').value;
+      const timeTs = timeVal ? new Date(timeVal).getTime() : null;
+      const note = $('#fNote').value.trim();
       const thumbnails = uploadedImages.map(img => img.base64 || img.url).filter(Boolean);
       if (editingOrderId !== null) {
         const idx = orders.findIndex(o => o.id === editingOrderId);
@@ -1114,7 +1573,9 @@
           orders[idx].address = $('#fAddress').value.trim();
           orders[idx].degree = degStr;
           orders[idx].price = parseFloat($('#fPrice').value);
-          orders[idx].time = new Date($('#fTime').value).getTime();
+          orders[idx].time = timeTs;
+          orders[idx].note = note;
+          orders[idx].status = formStatus;
           orders[idx].images = thumbnails;
         }
         showToast('订单修改成功 ✓', 'success');
@@ -1126,8 +1587,9 @@
           address: $('#fAddress').value.trim(),
           degree: degStr,
           price: parseFloat($('#fPrice').value),
-          time: new Date($('#fTime').value).getTime(),
-          status: 'new',
+          time: timeTs,
+          note: note,
+          status: formStatus,
           thumbColor: '#FFE0EA',
           images: thumbnails,
         };
@@ -1150,6 +1612,9 @@
       renderUploadGrid();
       clearErrors();
       editingOrderId = null;
+      // 重置订单状态为默认「自取」
+      formStatus = 'pickup';
+      selectStatus('pickup');
       // 重置日期选择器默认值
       const now = new Date();
       pickYear = now.getFullYear();
@@ -1170,25 +1635,25 @@
         const blobUrl = URL.createObjectURL(f);
         const entry = { url: blobUrl, base64: null };
         uploadedImages.push(entry);
-        // 异步压缩为 base64 缩略图，完成后存储
-        compressToThumb(f, (b64) => { entry.base64 = b64; });
+        // 异步压缩为 base64（最长边 900px），完成后存储
+        compressImage(f, (b64) => { entry.base64 = b64; });
       }
       renderUploadGrid();
     }
 
-    function compressToThumb(file, callback) {
+    function compressImage(file, callback) {
       const reader = new FileReader();
       reader.onload = function(e) {
         const img = new Image();
         img.onload = function() {
-          const MAX = 200;
+          const MAX = 900;
           let w = img.width, h = img.height;
           if (w > h) { if (w > MAX) { h = h * MAX / w; w = MAX; } }
           else { if (h > MAX) { w = w * MAX / h; h = MAX; } }
           const canvas = document.createElement('canvas');
           canvas.width = w; canvas.height = h;
           canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          callback(canvas.toDataURL('image/jpeg', 0.5));
+          callback(canvas.toDataURL('image/jpeg', 0.72));
         };
         img.src = e.target.result;
       };
@@ -1197,7 +1662,7 @@
 
     function renderUploadGrid() {
       $('#uploadGrid').innerHTML = uploadedImages.map((img, idx) => `
-        <div class="upload-thumb">
+        <div class="upload-thumb" onclick="openImagePreview(${idx})">
           <img src="${img.url}" alt="" />
           <div class="remove" onclick="event.stopPropagation(); removeImage(${idx})">×</div>
         </div>
@@ -1208,6 +1673,44 @@
       URL.revokeObjectURL(uploadedImages[idx].url);
       uploadedImages.splice(idx, 1);
       renderUploadGrid();
+    }
+
+    /* ============== 图片全屏预览 ============== */
+    let previewList = [];
+    let previewIndex = 0;
+
+    function openImagePreview(idx) {
+      openImagePreviewByList(uploadedImages.map(img => img.url), idx);
+    }
+
+    function openImagePreviewByList(list, idx) {
+      if (!list || !list.length) return;
+      previewList = list;
+      previewIndex = idx;
+      renderImagePreview();
+      $('#imageMask').classList.add('show');
+      $('#imageViewer').classList.add('show');
+    }
+
+    function renderImagePreview() {
+      $('#previewImg').src = previewList[previewIndex];
+      $('#previewCount').textContent = `${previewIndex + 1} / ${previewList.length}`;
+      $('#previewPrev').style.display = previewList.length > 1 ? 'flex' : 'none';
+      $('#previewNext').style.display = previewList.length > 1 ? 'flex' : 'none';
+    }
+
+    function previewPrev(e) {
+      e.stopPropagation();
+      if (previewIndex > 0) { previewIndex--; renderImagePreview(); }
+    }
+    function previewNext(e) {
+      e.stopPropagation();
+      if (previewIndex < previewList.length - 1) { previewIndex++; renderImagePreview(); }
+    }
+
+    function closeImagePreview() {
+      $('#imageMask').classList.remove('show');
+      $('#imageViewer').classList.remove('show');
     }
 
     let calYear, calMonth, calDay, calToday;
@@ -1231,12 +1734,22 @@
       const realToday = today.getDate();
 
       const cells = [];
-      for (let i = 0; i < firstDow; i++) cells.push('<div class="cal-day empty"></div>');
+      // 上月填充：让日历每行都是完整的 7 天
+      const prevMonthDays = new Date(calYear, calMonth - 1, 0).getDate();
+      for (let i = firstDow - 1; i >= 0; i--) {
+        cells.push(`<div class="cal-day other-month"><span class="cal-num">${prevMonthDays - i}</span></div>`);
+      }
+      // 本月
       for (let d = 1; d <= daysInMonth; d++) {
         let cls = 'cal-day';
         if (isCurrentMonth && d === realToday) cls += ' today';
         if (calYear === pickYear && calMonth === pickMonth && d === pickDay) cls += ' selected';
-        cells.push(`<div class="${cls}" onclick="pickCalDay(${d})">${d}</div>`);
+        cells.push(`<div class="${cls}" onclick="pickCalDay(${d})"><span class="cal-num">${d}</span></div>`);
+      }
+      // 下月填充到完整行
+      const trailing = (7 - (cells.length % 7)) % 7;
+      for (let i = 1; i <= trailing; i++) {
+        cells.push(`<div class="cal-day other-month"><span class="cal-num">${i}</span></div>`);
       }
       grid.innerHTML = cells.join('');
     }
@@ -1289,9 +1802,11 @@
     }
 
     loadOrders();
+    applyWallpaper();
     setGreeting();
     initDatePicker();
     renderOrders();
+    initSwipe();
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
